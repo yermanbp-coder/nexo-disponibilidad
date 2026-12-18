@@ -6,226 +6,205 @@
 <title>Disponibilidad de jugadores · Nexo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --gold:#c9a45c; --gold-2:#e6c98c; --line:#1f3147;
-  --card:rgba(12,24,39,.88); --head:rgba(16,31,50,.95);
-  --txt:#eef2f7; --muted:#9db0c4; --red:#ff5d62; --cream:#f0dcb0;
-  --g-bg:#11382a; --g-bd:#2e9a63; --g-txt:#f2fff7;
-  --x-bg:#1a222d; --x-bd:#3a4554; --x-txt:#7f8b9b;
+  --red:#d3112b; --red-2:#ff3047;
+  --panel:rgba(20,20,22,.80); --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
+  --txt:#f4f4f5; --muted:#86868c; --muted-2:#b8b8bd;
+  --fh:"Barlow Condensed",Impact,sans-serif; --fb:Barlow,system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
-  min-height:100vh; color:var(--txt);
-  font-family:Barlow,system-ui,sans-serif;
+  min-height:100vh; color:var(--txt); font-family:var(--fb);
   background:
-    radial-gradient(900px 520px at 100% 100%, rgba(160,105,25,.38), transparent 65%),
-    radial-gradient(900px 520px at 0% 0%, rgba(35,70,115,.30), transparent 60%),
-    linear-gradient(180deg,#0c1828,#060c15);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, rgba(6,6,7,.92) 0%, rgba(6,6,7,.62) 35%, rgba(6,6,7,.30) 72%, rgba(6,6,7,.40) 100%),
+    linear-gradient(180deg, rgba(6,6,7,.15) 0%, rgba(6,6,7,.10) 40%, rgba(6,6,7,.88) 100%),
+    url("fondo.webp") center 35% / cover no-repeat,
+    #060607;
   background-attachment:fixed;
   -webkit-user-select:none; user-select:none;
 }
-header{text-align:center;padding:26px 16px 6px}
-h1{
-  margin:0; font-family:Cinzel,Georgia,serif; color:var(--gold);
-  font-size:clamp(20px,3.6vw,50px); letter-spacing:.07em;
-  display:flex;align-items:center;justify-content:center;gap:22px;
-}
-h1::before,h1::after{
-  content:""; height:2px; width:clamp(24px,11vw,190px);
-  background:linear-gradient(90deg,transparent,var(--gold));
-  border-radius:2px;
-}
-h1::after{transform:scaleX(-1)}
-.sub{
-  margin-top:8px; display:flex; align-items:center; justify-content:center; gap:14px;
-  color:#d3dbe6; font-size:clamp(15px,1.6vw,22px);
-}
-.sub .dot{color:var(--gold)}
-.navbtn{
-  background:none;border:1px solid var(--line);color:var(--gold-2);
-  width:34px;height:34px;border-radius:8px;font-size:20px;cursor:pointer;line-height:1;
-}
-.navbtn:hover{border-color:var(--gold)}
-.today{font-size:13px;width:auto;padding:0 10px;font-family:Barlow}
+.page{max-width:1640px;margin:0 auto;padding:42px 48px 28px}
 
-.wrap{
-  display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:22px;
-  max-width:1680px; margin:18px auto 30px; padding:0 22px; align-items:start;
-}
+/* ---------- cabecera ---------- */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:34px}
+.logo{height:150px;width:auto;display:block;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+.titles{text-align:right}
+.tag{display:inline-block;background:var(--red);color:#fff;font:600 15px var(--fh);letter-spacing:.28em;padding:6px 10px 6px 13px}
+h1{margin:6px 0 0;font:600 clamp(44px,7vw,112px)/.92 var(--fh);letter-spacing:.01em;text-transform:uppercase;
+  text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.sub{margin-top:12px;display:flex;align-items:center;justify-content:flex-end;gap:10px;
+  font:500 15px var(--fh);letter-spacing:.24em;text-transform:uppercase;color:var(--muted-2)}
+.navbtn{background:rgba(255,255,255,.04);border:1px solid var(--line-2);color:var(--txt);
+  height:30px;min-width:30px;font:600 16px var(--fh);cursor:pointer;line-height:1;padding:0 8px}
+.navbtn:hover{border-color:var(--red);color:#fff;background:rgba(211,17,43,.2)}
+.today{font-size:12px;letter-spacing:.18em}
 
-/* ---------- tarjeta común ---------- */
-.card{
-  background:var(--card); border:2px solid var(--gold); border-radius:14px;
-  overflow:hidden; box-shadow:0 18px 60px rgba(0,0,0,.45);
-}
-.hcell{
-  background:var(--head); border-bottom:2px solid var(--gold);
-  display:flex; align-items:center; justify-content:center; gap:14px; padding:12px 10px;
-}
-.hcell .ico{font-size:34px; line-height:1}
-.hcell .t{
-  font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.06em;
-  font-size:clamp(20px,1.9vw,30px); color:var(--txt); line-height:1;
-}
-.hcell .r{font-size:14px;color:var(--muted);margin-top:4px;text-align:center}
+/* ---------- secciones ---------- */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.sec{display:flex;align-items:center;gap:14px;margin:0 0 12px;font:600 15px var(--fh);letter-spacing:.3em;color:var(--txt)}
+.sec::before{content:"";width:28px;height:2px;background:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line-2);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 24px 70px rgba(0,0,0,.45)}
 
 /* ---------- tabla ---------- */
 .board-scroll{overflow-x:auto}
-.board{
-  display:grid; grid-template-columns:150px repeat(3,minmax(0,1fr));
-  min-width:760px;
-}
-.board > *{border-right:1px solid var(--line)}
-.board > *:nth-child(4n){border-right:0}
-.day{
-  display:flex;align-items:center;justify-content:center;
-  font-family:"Barlow Condensed",sans-serif; font-weight:700;
-  font-size:clamp(26px,2.4vw,38px); letter-spacing:.03em;
-  border-bottom:1px solid var(--line); padding:8px;
-}
-.day .n{margin-left:8px;color:var(--cream)}
-.day.we .n{color:var(--red)}
-.day.now{background:linear-gradient(90deg,rgba(201,164,92,.12),transparent)}
-.slot{
-  position:relative; min-height:96px; padding:22px 10px 14px;
-  display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:7px 7px;
-  border-bottom:1px solid var(--line); cursor:pointer; transition:background .12s;
-}
+.board{display:grid;grid-template-columns:118px repeat(3,minmax(0,1fr));min-width:760px;padding:6px 18px 10px}
+.hcell{padding:16px 8px 12px;text-align:center;border-bottom:1px solid var(--line-2)}
+.hcell .t{font:700 clamp(20px,1.7vw,26px) var(--fh);letter-spacing:.06em}
+.hcell .r{margin-top:2px;font:500 12px var(--fh);letter-spacing:.22em;color:var(--muted)}
+.day{display:flex;flex-direction:column;justify-content:center;padding:10px 4px 10px 6px;border-bottom:1px solid var(--line);position:relative}
+.day .dw{font:600 13px var(--fh);letter-spacing:.28em;color:var(--muted)}
+.day .n{font:700 clamp(30px,2.6vw,40px)/1 var(--fh);color:#fff}
+.day.we .dw{color:var(--muted-2)}
+.day.now::before{content:"";position:absolute;left:-18px;top:14px;bottom:14px;width:3px;background:var(--red)}
+.day.now .dw{color:var(--red-2)}
+.slot{position:relative;min-height:92px;padding:24px 10px 14px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:6px;
+  border-bottom:1px solid var(--line);border-left:1px solid var(--line);transition:background .12s}
 .board > :nth-last-child(-n+4){border-bottom:0}
 .slot:hover{background:rgba(255,255,255,.025)}
-.slot.empty::after{content:"—";color:#c9d3df;font-size:24px}
-.slot.over{background:rgba(201,164,92,.13); box-shadow:inset 0 0 0 2px var(--gold)}
-.slot .cnt{
-  position:absolute; top:6px; right:8px; font-size:12px; font-weight:600;
-  color:var(--muted); letter-spacing:.03em;
-}
-.slot .cnt.full{color:var(--gold-2)}
+.slot.empty::after{content:"—";color:#55555b;font-size:20px}
+.slot.over{background:rgba(211,17,43,.12);box-shadow:inset 0 0 0 1px var(--red)}
+.slot .cnt{position:absolute;top:7px;right:9px;font:600 12px var(--fh);letter-spacing:.14em;color:var(--muted)}
+.slot .cnt.full{color:var(--red-2)}
 
 /* ---------- chips ---------- */
-.chip{
-  display:inline-flex; align-items:center; gap:7px;
-  padding:3px 11px 3px 9px; border-radius:7px;
-  background:var(--g-bg); border:1.5px solid var(--g-bd); color:var(--g-txt);
-  font-weight:500; font-size:clamp(15px,1.2vw,19px); line-height:1.35; white-space:nowrap;
-  box-shadow:0 1px 0 rgba(255,255,255,.05) inset;
-}
-.chip svg{width:15px;height:15px;flex:none;opacity:.9}
-.chip.gray{background:var(--x-bg);border-color:var(--x-bd);color:var(--x-txt)}
-.chip.mine{outline:2px solid var(--gold);outline-offset:1px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:2px;
+  background:rgba(14,14,16,.78);color:#fff;border:1px solid var(--red);
+  font:600 clamp(15px,1.15vw,18px)/1.2 var(--fh);letter-spacing:.03em;white-space:nowrap;
+  box-shadow:inset 0 0 12px rgba(211,17,43,.14)}
+.chip svg{width:13px;height:13px;flex:none;color:var(--red-2)}
+.chip.gray svg{color:inherit}
+.chip.gray{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);color:#8b8b91;box-shadow:none}
+.chip.mine{background:var(--red);box-shadow:0 0 18px rgba(211,17,43,.55)}
+.chip.mine svg{color:#fff}
+.chip.gray.mine{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55);color:#e6e6e8;box-shadow:none}
+body.has-sel .slot .chip:not(.mine){opacity:.5}
 .slot .chip{cursor:grab;touch-action:none}
-.panel.over{box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(201,164,92,.4)}
-.chip .x{
-  margin-left:2px; font-size:15px; opacity:.75; cursor:pointer;
-}
-.chip .x:hover{opacity:1;color:#ffb3b3}
+.chip .x{margin-left:2px;font-size:14px;opacity:.8;cursor:pointer}
+.chip .x:hover{opacity:1}
 
 /* ---------- panel jugadores ---------- */
-.panel{position:sticky; top:16px}
-.plist{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px 12px}
-.pchip{
-  width:100%; justify-content:flex-start; cursor:grab; touch-action:none;
-  font-size:19px; padding:6px 12px;
-}
+.side{position:sticky;top:18px}
+.plist{display:flex;flex-direction:column;gap:8px;padding:18px}
+.pchip{width:100%;justify-content:flex-start;cursor:grab;touch-action:none;font-size:19px;padding:8px 12px 8px 14px;
+  background:rgba(255,255,255,.045);border:1px solid var(--line-2);box-shadow:inset 3px 0 0 var(--red);color:var(--txt)}
+.pchip:hover{background:rgba(255,255,255,.08)}
 .pchip:active{cursor:grabbing}
-.pchip .k{margin-left:auto;font-size:13px;color:#9fe0bd;font-weight:600}
-.pchip.sel{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 0 18px rgba(201,164,92,.35)}
-.help{
-  border-top:1px solid var(--line); padding:12px 16px 14px; font-size:14px; color:var(--muted); line-height:1.45;
-}
-.help b{color:var(--gold-2);font-weight:600}
-.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.legend .chip{font-size:13px;padding:1px 8px}
+.pchip .k{margin-left:auto;font:600 13px var(--fh);color:var(--muted);letter-spacing:.1em}
+.pchip.sel{background:var(--red);border-color:var(--red);box-shadow:0 4px 18px rgba(211,17,43,.35)}
+.pchip.sel .k{color:#ffd0d5}
+.panel.over{box-shadow:0 0 0 2px var(--red),0 24px 70px rgba(0,0,0,.45)}
+.help{border-top:1px solid var(--line);padding:14px 18px 16px;font-size:14px;color:var(--muted-2);line-height:1.5}
+.legend{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:10px;font:600 12px var(--fh);letter-spacing:.24em;color:var(--muted-2);text-transform:uppercase}
+.legend i{width:20px;height:12px;background:rgba(14,14,16,.78);border:1px solid var(--red);display:inline-block}
+.legend i.g{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
 
-.ghost{
-  position:fixed; left:0; top:0; z-index:50; pointer-events:none;
-  transform:translate(-50%,-50%) rotate(-3deg); box-shadow:0 10px 30px rgba(0,0,0,.6);
-}
+/* ---------- pie ---------- */
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+  font:500 13px var(--fh);letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+.mode b{color:var(--red-2);font-weight:600}
+
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 12px 30px rgba(0,0,0,.6)}
 body.dragging, body.dragging *{cursor:grabbing !important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#141416;border:1px solid var(--line-2);
+  border-left:3px solid var(--red);color:var(--txt);padding:10px 16px;font-size:15px;opacity:0;transition:.2s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
 
-.toast{
-  position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
-  background:#111c2b; border:1px solid var(--gold); color:var(--txt);
-  padding:10px 16px; border-radius:10px; font-size:15px; opacity:0; transition:.2s; z-index:60;
-  pointer-events:none; max-width:90vw; text-align:center;
-}
-.toast.on{opacity:1; transform:translateX(-50%)}
-.mode{
-  text-align:center;font-size:13px;color:var(--muted);margin:-14px 0 24px;
-}
-.mode b{color:#ffcf7a}
-
-.login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
-  background:rgba(4,9,16,.72);backdrop-filter:blur(6px);padding:16px}
+/* ---------- acceso ---------- */
+.login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(5,5,6,.78);backdrop-filter:blur(8px);padding:16px}
 .login[hidden]{display:none}
-.loginbox{width:min(380px,100%)}
-.lbody{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;-webkit-user-select:text;user-select:text}
-.lbody label{color:var(--muted);font-size:14px}
-.lbody input{background:#0a1522;border:1.5px solid var(--line);border-radius:8px;color:var(--txt);
-  font:500 18px Barlow,sans-serif;padding:10px 12px;outline:none}
-.lbody input:focus{border-color:var(--gold)}
-.lbody button{margin-top:6px;background:var(--g-bg);border:1.5px solid var(--g-bd);color:var(--g-txt);
-  font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.06em;padding:10px;border-radius:8px;cursor:pointer}
-.lbody button:disabled{opacity:.6}
-.lerr{color:#ff8a8e;font-size:14px;min-height:18px}
+.loginbox{width:min(380px,100%);border-top:3px solid var(--red);padding:26px 24px 24px;display:flex;flex-direction:column;gap:10px;
+  -webkit-user-select:text;user-select:text}
+.loginbox img{height:84px;width:auto;align-self:center;margin-bottom:8px}
+.loginbox .sec{justify-content:center;margin-bottom:6px}
+.loginbox label{font:600 12px var(--fh);letter-spacing:.24em;color:var(--muted-2);text-transform:uppercase}
+.loginbox input{background:rgba(0,0,0,.45);border:1px solid var(--line-2);color:var(--txt);font:500 18px var(--fb);padding:10px 12px;outline:none}
+.loginbox input:focus{border-color:var(--red)}
+.loginbox button{margin-top:6px;background:var(--red);border:0;color:#fff;font:700 18px var(--fh);letter-spacing:.2em;padding:11px;cursor:pointer}
+.loginbox button:hover{background:var(--red-2)}
+.loginbox button:disabled{opacity:.6}
+.lerr{color:var(--red-2);font-size:14px;min-height:18px}
 
 @media (max-width:980px){
-  .wrap{grid-template-columns:1fr; padding:0 10px; gap:14px}
-  .panel{position:sticky; top:0; z-index:20; order:-1; border-radius:0 0 14px 14px}
-  .plist{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:7px;padding:10px}
-  .pchip{width:auto;font-size:15px;padding:3px 10px}
+  body{background:
+    linear-gradient(180deg, rgba(6,6,7,.30) 0%, rgba(6,6,7,.65) 30%, rgba(6,6,7,.92) 100%),
+    url("fondo-movil.webp") center top / cover no-repeat, #060607;
+    background-attachment:scroll}
+  .page{padding:18px 10px}
+  .top{align-items:center;margin-bottom:18px}
+  .logo{height:84px}
+  .tag{font-size:11px;letter-spacing:.2em}
+  .sub{flex-wrap:wrap;font-size:12px;letter-spacing:.14em}
+  .wrap{grid-template-columns:1fr;gap:14px}
+  .side{position:sticky;top:0;z-index:20;order:-1}
+  .side .sec{display:none}
+  .plist{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px}
+  .pchip{width:auto;font-size:15px;padding:4px 10px}
   .pchip .k{margin-left:6px}
-  .panel .hcell{padding:6px}
-  .panel .hcell .ico{font-size:22px}
   .help{display:none}
-  .board{grid-template-columns:96px repeat(3,minmax(190px,1fr))}
-  .hcell .ico{font-size:24px}
-  .board{grid-template-columns:72px repeat(3,minmax(190px,1fr))}
-  .day{flex-direction:column;font-size:22px;line-height:1.05}
-  .day .n{margin-left:0;font-size:28px}
+  .board{grid-template-columns:62px repeat(3,minmax(180px,1fr));padding:4px 10px 8px}
+  .day.now::before{left:-10px}
+  footer{font-size:11px;letter-spacing:.16em}
 }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>DISPONIBILIDAD DE JUGADORES</h1>
-  <div class="sub">
-    <button class="navbtn" id="prev" title="Semana anterior">‹</button>
-    <span id="range">…</span><span class="dot">·</span><span>Horario peninsular</span>
-    <button class="navbtn" id="next" title="Semana siguiente">›</button>
-    <button class="navbtn today" id="today" title="Ir a esta semana">Hoy</button>
+<div class="page">
+<header class="top">
+  <img class="logo" src="nexo-logo.webp" alt="Nexo">
+  <div class="titles">
+    <span class="tag">DAYZ · SERVIDOR DE BASES</span>
+    <h1>Disponibilidad</h1>
+    <div class="sub">
+      <button class="navbtn" id="prev" title="Semana anterior">‹</button>
+      <span id="range">…</span>
+      <button class="navbtn" id="next" title="Semana siguiente">›</button>
+      <button class="navbtn today" id="today" title="Ir a esta semana">HOY</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="card">
-    <div class="board-scroll"><div class="board" id="board"></div></div>
+  <section>
+    <div class="sec">CALENDARIO</div>
+    <div class="card"><div class="board-scroll"><div class="board" id="board"></div></div></div>
   </section>
 
-  <aside class="card panel">
-    <div class="hcell"><span class="ico">🎮</span><div><div class="t">JUGADORES</div></div></div>
-    <div class="plist" id="plist"></div>
-    <div class="help">
-      <b>1.</b> Toca tu nombre para marcarte.<br>
-      <b>2.</b> Arrástralo a las franjas en que puedes jugar, o toca la franja.<br>
-      <b>3.</b> Toca de nuevo la franja (o la ✕) para quitarte.<br>
-      <b>Para quitar a otro:</b> toca su nombre en la tabla y pulsa la ✕, o arrástralo de vuelta aquí.
-      <div class="legend">
-        <span class="chip">Juega (primeros 4)</span>
-        <span class="chip gray">Reserva</span>
+  <aside class="side">
+    <div class="sec">JUGADORES</div>
+    <div class="card panel">
+      <div class="plist" id="plist"></div>
+      <div class="help">
+        Arrastra tu nombre a las franjas en las que puedes jugar.<br>
+        Para quitarte, arrastra tu nombre de la franja de vuelta a Jugadores.
+        <div class="legend">
+          <span><i></i>Juegan los primeros 4</span>
+          <span><i class="g"></i>Reserva</span>
+        </div>
       </div>
     </div>
   </aside>
 </main>
+
+<footer>
+  <span>Horas en horario peninsular (España) · Máx. 4 conectados a la vez</span>
+  <span id="foot">Nexo · DayZ</span>
+</footer>
 <div class="mode" id="mode"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 <div class="login" id="login" hidden>
   <form class="card loginbox" id="loginForm" autocomplete="on">
-    <div class="hcell"><span class="ico">🔒</span><div class="t">ACCESO DEL GRUPO</div></div>
-    <div class="lbody">
+    <img src="nexo-logo.webp" alt="Nexo">
+    <div class="sec">ACCESO DEL GRUPO</div>
+    <div class="lbody" style="display:contents">
       <label for="loginPw">Contraseña</label>
       <input type="password" id="loginPw" autocomplete="current-password" required>
       <div class="lerr" id="loginErr"></div>
@@ -247,11 +226,11 @@ const WEEK_STARTS_ON = 5;      // 5 = viernes (0 domingo … 6 sábado)
 /* ================================================== */
 
 const SLOTS = [
-  {id:"manana", t:"MAÑANA", ico:"🌞", r:"(≈ 08:00 – 14:00)"},
-  {id:"tarde",  t:"TARDE",  ico:"🌤️", r:"(≈ 14:00 – 21:30)"},
-  {id:"noche",  t:"NOCHE",  ico:"🌙", r:"(≈ 21:30 – 02:00)"},
+  {id:"manana", t:"MAÑANA", r:"08:00 – 14:00"},
+  {id:"tarde",  t:"TARDE",  r:"14:00 – 21:30"},
+  {id:"noche",  t:"NOCHE",  r:"21:30 – 02:00"},
 ];
-const DOW = ["DOM.","LUN.","MAR.","MIÉ.","JUE.","VIE.","SÁB."];
+const DOW = ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];
 const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const PERSON = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.5 21c0-4.4 3.8-7.6 8.5-7.6s8.5 3.2 8.5 7.6z"/></svg>';
 
@@ -372,6 +351,8 @@ async function needLogin(){
   await new Promise(r=>loginResolve=r);
 }
 
+const QS = new URLSearchParams(location.search);
+
 /* ---------- estado ---------- */
 let api, rows = [], week = weekStart(new Date());
 let me = store.getItem("dispo_nexo_me") || "";
@@ -395,18 +376,20 @@ function cellRows(d,s){
 
 /* ---------- pintar ---------- */
 function render(){
+  document.body.classList.toggle("has-sel", !!me);
   $("range").textContent = rangeLabel(week);
+  $("foot").textContent = `Nexo · DayZ · ${MONTHS[addDays(week,6).getMonth()]} ${addDays(week,6).getFullYear()}`;
   const b = $("board"); b.replaceChildren();
-  const h0 = el("div","hcell"); h0.innerHTML = '<span class="ico">📅</span><div class="t">DÍA</div>'; b.append(h0);
+  const h0 = el("div","hcell"); h0.append(el("div","r","DÍA")); h0.style.textAlign="left"; b.append(h0);
   for (const s of SLOTS){
-    const h = el("div","hcell"); h.append(el("span","ico",s.ico));
+    const h = el("div","hcell");
     const w = el("div"); w.append(el("div","t",s.t), el("div","r",s.r)); h.append(w); b.append(h);
   }
   const todayKey = key(weekStart(new Date()))===key(week) ? new Date() : null;
   for (let d=0; d<7; d++){
     const date = addDays(week,d), dow = date.getDay();
     const dc = el("div","day"+([5,6,0].includes(dow)?" we":"")+(todayKey&&key(date)===key(todayKey)?" now":""));
-    dc.append(el("span",null,DOW[dow]), el("span","n",String(date.getDate())));
+    dc.append(el("span","dw",DOW[dow]), el("span","n",String(date.getDate())));
     b.append(dc);
     for (const s of SLOTS){
       const c = el("div","slot"); c.dataset.day=d; c.dataset.slot=s.id;
@@ -416,7 +399,6 @@ function render(){
         const ch = chip(r.player, (i>=MAX_ONLINE?"gray":"")+(r.player===me?" mine":""));
         ch.dataset.player = r.player; ch.dataset.id = r.id;
         ch.title = i<MAX_ONLINE ? "Juega" : `Reserva (${i-MAX_ONLINE+1}.º en espera)`;
-        if (r.player===me){ const x=el("span","x","✕"); x.dataset.rm=r.id; x.title="Quitarme"; ch.append(x); }
         c.append(ch);
       });
       if (list.length){
@@ -460,25 +442,10 @@ function selectMe(p){
   me = (me===p) ? "" : p;
   store.setItem("dispo_nexo_me", me);
   render();
-  if (me) toast(`Eres ${me}. Toca o arrastra a las franjas.`);
 }
 
 /* ---------- interacción ---------- */
-$("board").addEventListener("click", e=>{
-  if (suppressClick) return;
-  const rm = e.target.closest("[data-rm]");
-  if (rm){ e.stopPropagation(); api.remove(+rm.dataset.rm).then(refresh).catch(()=>toast("No se pudo quitar.")); return; }
-  // clic en el nombre de alguien de la tabla → pasa a ser el jugador seleccionado (y le sale la ✕)
-  const ch = e.target.closest(".slot .chip");
-  if (ch){
-    const p = ch.dataset.player;
-    if (p && p!==me){ me=p; store.setItem("dispo_nexo_me", me); render(); toast(`Seleccionado ${p}: pulsa la ✕ para quitarlo.`); }
-    return;
-  }
-  const c = e.target.closest(".slot"); if (!c) return;
-  if (!me) return toast("Primero toca tu nombre en «Jugadores».");
-  toggle(+c.dataset.day, c.dataset.slot, me, false);
-});
+// Solo se usa arrastrando: tocar no hace nada.
 
 let drag = null, overEl = null, suppressClick = false;
 function startDrag(e, from){
@@ -493,7 +460,6 @@ $("plist").addEventListener("pointerdown", e=>{
 });
 // arrastrar desde la tabla (para moverlo a otra franja o devolverlo al panel)
 $("board").addEventListener("pointerdown", e=>{
-  if (e.target.closest(".x")) return;
   const c = e.target.closest(".slot .chip"); if (!c) return;
   const slot = c.closest(".slot");
   startDrag(e, {player:c.dataset.player, rowId:+c.dataset.id, fromDay:+slot.dataset.day, fromSlot:slot.dataset.slot});
@@ -518,7 +484,7 @@ async function endDrag(e, cancel){
   overEl?.classList.remove("over"); const target = overEl; overEl = null;
   document.body.classList.remove("dragging"); d.ghost?.remove();
   if (cancel) return;
-  if (!d.moved){ if (!d.rowId) selectMe(d.player); return; }   // un clic en la tabla lo gestiona el evento click
+  if (!d.moved) return selectMe(d.player);   // tocar = resaltar a ese jugador
   suppressClick = true; setTimeout(()=>suppressClick=false, 0);
   if (!target) return;
   if (d.rowId){
@@ -550,7 +516,7 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && api) 
 (async function init(){
   render();
   try{
-    api = (SUPABASE_URL && SUPABASE_ANON_KEY) ? await supabaseBackend() : localBackend();
+    api = (SUPABASE_URL && SUPABASE_ANON_KEY && !QS.has("demo")) ? await supabaseBackend() : localBackend();
   } catch(e){
     console.error(e); api = localBackend();
     toast("No se pudo conectar con el servidor: modo demo.");
