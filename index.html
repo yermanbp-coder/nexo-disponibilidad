@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disponibilidad de jugadores · Nexo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#c9a45c; --gold-2:#e6c98c; --line:#1f3147;
+  --card:rgba(12,24,39,.88); --head:rgba(16,31,50,.95);
+  --txt:#eef2f7; --muted:#9db0c4; --red:#ff5d62; --cream:#f0dcb0;
+  --g-bg:#11382a; --g-bd:#2e9a63; --g-txt:#f2fff7;
+  --x-bg:#1a222d; --x-bd:#3a4554; --x-txt:#7f8b9b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; color:var(--txt);
+  font-family:Barlow,system-ui,sans-serif;
+  background:
+    radial-gradient(900px 520px at 100% 100%, rgba(160,105,25,.38), transparent 65%),
+    radial-gradient(900px 520px at 0% 0%, rgba(35,70,115,.30), transparent 60%),
+    linear-gradient(180deg,#0c1828,#060c15);
+  background-attachment:fixed;
+  -webkit-user-select:none; user-select:none;
+}
+header{text-align:center;padding:26px 16px 6px}
+h1{
+  margin:0; font-family:Cinzel,Georgia,serif; color:var(--gold);
+  font-size:clamp(20px,3.6vw,50px); letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:center;gap:22px;
+}
+h1::before,h1::after{
+  content:""; height:2px; width:clamp(24px,11vw,190px);
+  background:linear-gradient(90deg,transparent,var(--gold));
+  border-radius:2px;
+}
+h1::after{transform:scaleX(-1)}
+.sub{
+  margin-top:8px; display:flex; align-items:center; justify-content:center; gap:14px;
+  color:#d3dbe6; font-size:clamp(15px,1.6vw,22px);
+}
+.sub .dot{color:var(--gold)}
+.navbtn{
+  background:none;border:1px solid var(--line);color:var(--gold-2);
+  width:34px;height:34px;border-radius:8px;font-size:20px;cursor:pointer;line-height:1;
+}
+.navbtn:hover{border-color:var(--gold)}
+.today{font-size:13px;width:auto;padding:0 10px;font-family:Barlow}
+
+.wrap{
+  display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:22px;
+  max-width:1680px; margin:18px auto 30px; padding:0 22px; align-items:start;
+}
+
+/* ---------- tarjeta común ---------- */
+.card{
+  background:var(--card); border:2px solid var(--gold); border-radius:14px;
+  overflow:hidden; box-shadow:0 18px 60px rgba(0,0,0,.45);
+}
+.hcell{
+  background:var(--head); border-bottom:2px solid var(--gold);
+  display:flex; align-items:center; justify-content:center; gap:14px; padding:12px 10px;
+}
+.hcell .ico{font-size:34px; line-height:1}
+.hcell .t{
+  font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.06em;
+  font-size:clamp(20px,1.9vw,30px); color:var(--txt); line-height:1;
+}
+.hcell .r{font-size:14px;color:var(--muted);margin-top:4px;text-align:center}
+
+/* ---------- tabla ---------- */
+.board-scroll{overflow-x:auto}
+.board{
+  display:grid; grid-template-columns:150px repeat(3,minmax(0,1fr));
+  min-width:760px;
+}
+.board > *{border-right:1px solid var(--line)}
+.board > *:nth-child(4n){border-right:0}
+.day{
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Barlow Condensed",sans-serif; font-weight:700;
+  font-size:clamp(26px,2.4vw,38px); letter-spacing:.03em;
+  border-bottom:1px solid var(--line); padding:8px;
+}
+.day .n{margin-left:8px;color:var(--cream)}
+.day.we .n{color:var(--red)}
+.day.now{background:linear-gradient(90deg,rgba(201,164,92,.12),transparent)}
+.slot{
+  position:relative; min-height:96px; padding:22px 10px 14px;
+  display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:7px 7px;
+  border-bottom:1px solid var(--line); cursor:pointer; transition:background .12s;
+}
+.board > :nth-last-child(-n+4){border-bottom:0}
+.slot:hover{background:rgba(255,255,255,.025)}
+.slot.empty::after{content:"—";color:#c9d3df;font-size:24px}
+.slot.over{background:rgba(201,164,92,.13); box-shadow:inset 0 0 0 2px var(--gold)}
+.slot .cnt{
+  position:absolute; top:6px; right:8px; font-size:12px; font-weight:600;
+  color:var(--muted); letter-spacing:.03em;
+}
+.slot .cnt.full{color:var(--gold-2)}
+
+/* ---------- chips ---------- */
+.chip{
+  display:inline-flex; align-items:center; gap:7px;
+  padding:3px 11px 3px 9px; border-radius:7px;
+  background:var(--g-bg); border:1.5px solid var(--g-bd); color:var(--g-txt);
+  font-weight:500; font-size:clamp(15px,1.2vw,19px); line-height:1.35; white-space:nowrap;
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset;
+}
+.chip svg{width:15px;height:15px;flex:none;opacity:.9}
+.chip.gray{background:var(--x-bg);border-color:var(--x-bd);color:var(--x-txt)}
+.chip.mine{outline:2px solid var(--gold);outline-offset:1px}
+.slot .chip{cursor:grab;touch-action:none}
+.panel.over{box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(201,164,92,.4)}
+.chip .x{
+  margin-left:2px; font-size:15px; opacity:.75; cursor:pointer;
+}
+.chip .x:hover{opacity:1;color:#ffb3b3}
+
+/* ---------- panel jugadores ---------- */
+.panel{position:sticky; top:16px}
+.plist{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px 12px}
+.pchip{
+  width:100%; justify-content:flex-start; cursor:grab; touch-action:none;
+  font-size:19px; padding:6px 12px;
+}
+.pchip:active{cursor:grabbing}
+.pchip .k{margin-left:auto;font-size:13px;color:#9fe0bd;font-weight:600}
+.pchip.sel{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 0 18px rgba(201,164,92,.35)}
+.help{
+  border-top:1px solid var(--line); padding:12px 16px 14px; font-size:14px; color:var(--muted); line-height:1.45;
+}
+.help b{color:var(--gold-2);font-weight:600}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.legend .chip{font-size:13px;padding:1px 8px}
+
+.ghost{
+  position:fixed; left:0; top:0; z-index:50; pointer-events:none;
+  transform:translate(-50%,-50%) rotate(-3deg); box-shadow:0 10px 30px rgba(0,0,0,.6);
+}
+body.dragging, body.dragging *{cursor:grabbing !important}
+
+.toast{
+  position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
+  background:#111c2b; border:1px solid var(--gold); color:var(--txt);
+  padding:10px 16px; border-radius:10px; font-size:15px; opacity:0; transition:.2s; z-index:60;
+  pointer-events:none; max-width:90vw; text-align:center;
+}
+.toast.on{opacity:1; transform:translateX(-50%)}
+.mode{
+  text-align:center;font-size:13px;color:var(--muted);margin:-14px 0 24px;
+}
+.mode b{color:#ffcf7a}
+
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr; padding:0 10px; gap:14px}
+  .panel{position:sticky; top:0; z-index:20; order:-1; border-radius:0 0 14px 14px}
+  .plist{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:7px;padding:10px}
+  .pchip{width:auto;font-size:15px;padding:3px 10px}
+  .pchip .k{margin-left:6px}
+  .panel .hcell{padding:6px}
+  .panel .hcell .ico{font-size:22px}
+  .help{display:none}
+  .board{grid-template-columns:96px repeat(3,minmax(190px,1fr))}
+  .hcell .ico{font-size:24px}
+  .board{grid-template-columns:72px repeat(3,minmax(190px,1fr))}
+  .day{flex-direction:column;font-size:22px;line-height:1.05}
+  .day .n{margin-left:0;font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>DISPONIBILIDAD DE JUGADORES</h1>
+  <div class="sub">
+    <button class="navbtn" id="prev" title="Semana anterior">‹</button>
+    <span id="range">…</span><span class="dot">·</span><span>Horario peninsular</span>
+    <button class="navbtn" id="next" title="Semana siguiente">›</button>
+    <button class="navbtn today" id="today" title="Ir a esta semana">Hoy</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="board-scroll"><div class="board" id="board"></div></div>
+  </section>
+
+  <aside class="card panel">
+    <div class="hcell"><span class="ico">🎮</span><div><div class="t">JUGADORES</div></div></div>
+    <div class="plist" id="plist"></div>
+    <div class="help">
+      <b>1.</b> Toca tu nombre para marcarte.<br>
+      <b>2.</b> Arrástralo a las franjas en que puedes jugar, o toca la franja.<br>
+      <b>3.</b> Toca de nuevo la franja (o la ✕) para quitarte.<br>
+      <b>Para quitar a otro:</b> toca su nombre en la tabla y pulsa la ✕, o arrástralo de vuelta aquí.
+      <div class="legend">
+        <span class="chip">Juega (primeros 4)</span>
+        <span class="chip gray">Reserva</span>
+      </div>
+    </div>
+  </aside>
+</main>
+<div class="mode" id="mode"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CONFIGURACIÓN =================
+   Pega aquí los datos de tu proyecto de Supabase (Project Settings → API).
+   Si se dejan vacíos, la web funciona en "modo demo": solo guarda en este navegador. */
+const SUPABASE_URL = "https://mbucpnedpqrwqltvsudm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Er1bi-56WTfnOmsTDzJ_uQ_tzy97d6o";
+
+const PLAYERS = ["Yerman","Peroniax","AlexNorte","Lira","pucheee11","Kingra","Sergi","PuMuKy","iiaannn"];
+const MAX_ONLINE = 4;          // conectados a la vez en el servidor
+const WEEK_STARTS_ON = 5;      // 5 = viernes (0 domingo … 6 sábado)
+/* ================================================== */
+
+const SLOTS = [
+  {id:"manana", t:"MAÑANA", ico:"🌞", r:"(≈ 08:00 – 14:00)"},
+  {id:"tarde",  t:"TARDE",  ico:"🌤️", r:"(≈ 14:00 – 21:30)"},
+  {id:"noche",  t:"NOCHE",  ico:"🌙", r:"(≈ 21:30 – 02:00)"},
+];
+const DOW = ["DOM.","LUN.","MAR.","MIÉ.","JUE.","VIE.","SÁB."];
+const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const PERSON = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.5 21c0-4.4 3.8-7.6 8.5-7.6s8.5 3.2 8.5 7.6z"/></svg>';
+
+/* localStorage seguro (algunos navegadores lo bloquean) */
+const store = (()=>{ try { const k="__t"; localStorage.setItem(k,k); localStorage.removeItem(k); return localStorage; }
+  catch { const m=new Map(); return {getItem:k=>m.has(k)?m.get(k):null, setItem:(k,v)=>m.set(k,String(v)), removeItem:k=>m.delete(k)}; } })();
+
+/* ---------- fechas ---------- */
+const pad = n => String(n).padStart(2,"0");
+const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function weekStart(d){
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() - WEEK_STARTS_ON + 7) % 7));
+  return x;
+}
+const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+function rangeLabel(s){
+  const e = addDays(s,6);
+  if (s.getMonth()===e.getMonth()) return `${s.getDate()} - ${e.getDate()} de ${MONTHS[s.getMonth()]} ${e.getFullYear()}`;
+  const ys = s.getFullYear()!==e.getFullYear() ? ` ${s.getFullYear()}` : "";
+  return `${s.getDate()} de ${MONTHS[s.getMonth()]}${ys} - ${e.getDate()} de ${MONTHS[e.getMonth()]} ${e.getFullYear()}`;
+}
+
+/* ---------- datos de ejemplo (solo modo demo) ---------- */
+const SEED_WEEK = "2026-12-18";
+const SEED = {
+ "0":{"tarde":"Yerman,Peroniax,AlexNorte,Lira","noche":"Peroniax,pucheee11,Kingra"},
+ "1":{"manana":"Peroniax,Kingra","tarde":"Yerman,Peroniax,Lira,Kingra","noche":"Peroniax,Sergi,Kingra"},
+ "2":{"manana":"Peroniax,Sergi,Kingra","tarde":"Yerman,Sergi,Lira,Kingra","noche":"Peroniax,PuMuKy,Sergi,Kingra"},
+ "3":{"manana":"pucheee11,Sergi,Kingra","tarde":"Yerman,AlexNorte,pucheee11,Sergi","noche":"AlexNorte,pucheee11,Sergi,Kingra"},
+ "4":{"manana":"pucheee11,iiaannn,Kingra","tarde":"Yerman,AlexNorte,pucheee11","noche":"AlexNorte,pucheee11,PuMuKy,iiaannn,Sergi,Kingra"},
+ "5":{"manana":"pucheee11,PuMuKy,iiaannn,Kingra","tarde":"Yerman,Peroniax,pucheee11,PuMuKy","noche":"Peroniax,pucheee11,PuMuKy,iiaannn,Sergi,Kingra"},
+ "6":{"manana":"pucheee11,PuMuKy,iiaannn,Kingra","tarde":"Yerman,Peroniax,pucheee11,PuMuKy","noche":"Peroniax,pucheee11,PuMuKy,iiaannn,Sergi,Kingra"}
+};
+
+/* ---------- almacenamiento ---------- */
+function localBackend(){
+  const LS = "dispo_nexo_rows_v1";
+  const bc = "BroadcastChannel" in window ? new BroadcastChannel("dispo_nexo") : null;
+  const read = () => { try { return JSON.parse(store.getItem(LS)) || null; } catch { return null; } };
+  const write = rows => { store.setItem(LS, JSON.stringify(rows)); bc && bc.postMessage(1); };
+  if (!read()){
+    const rows=[]; let id=1; const t0=Date.parse("2026-12-15T10:00:00Z");
+    for (const [d,slots] of Object.entries(SEED))
+      for (const [s,list] of Object.entries(slots))
+        list.split(",").forEach(p => rows.push({id:id, week:SEED_WEEK, day:+d, slot:s, player:p, created_at:new Date(t0+id++*1000).toISOString()}));
+    write(rows);
+  }
+  return {
+    name:"demo",
+    async load(week){ return (read()||[]).filter(r=>r.week===week); },
+    async add(week,day,slot,player){
+      const rows = read()||[];
+      if (rows.some(r=>r.week===week&&r.day===day&&r.slot===slot&&r.player===player)) return "dup";
+      const id = rows.reduce((m,r)=>Math.max(m,r.id),0)+1;
+      rows.push({id,week,day,slot,player,created_at:new Date().toISOString()}); write(rows);
+    },
+    async remove(id){ write((read()||[]).filter(r=>r.id!==id)); },
+    subscribe(cb){ bc && (bc.onmessage = cb); window.addEventListener("storage", e=>{ if(e.key===LS) cb(); }); },
+  };
+}
+async function supabaseBackend(){
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return {
+    name:"online",
+    async load(week){
+      const { data, error } = await sb.from("signups").select("*").eq("week",week)
+        .order("created_at",{ascending:true}).order("id",{ascending:true});
+      if (error) throw error; return data;
+    },
+    async add(week,day,slot,player){
+      const { error } = await sb.from("signups").insert({week,day,slot,player});
+      if (error){ if (error.code==="23505") return "dup"; throw error; }
+    },
+    async remove(id){ const { error } = await sb.from("signups").delete().eq("id",id); if (error) throw error; },
+    subscribe(cb){
+      sb.channel("signups").on("postgres_changes",{event:"*",schema:"public",table:"signups"},cb).subscribe();
+    },
+  };
+}
+
+/* ---------- estado ---------- */
+let api, rows = [], week = weekStart(new Date());
+let me = store.getItem("dispo_nexo_me") || "";
+if (!PLAYERS.includes(me)) me = "";
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+function chip(name, extra){
+  const c = el("span","chip"+(extra?" "+extra:""));
+  c.insertAdjacentHTML("afterbegin", PERSON);
+  c.append(el("span",null,name));
+  return c;
+}
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2600); }
+
+function cellRows(d,s){
+  return rows.filter(r=>r.day===d&&r.slot===s)
+    .sort((a,b)=> (a.created_at<b.created_at?-1:a.created_at>b.created_at?1:a.id-b.id));
+}
+
+/* ---------- pintar ---------- */
+function render(){
+  $("range").textContent = rangeLabel(week);
+  const b = $("board"); b.replaceChildren();
+  const h0 = el("div","hcell"); h0.innerHTML = '<span class="ico">📅</span><div class="t">DÍA</div>'; b.append(h0);
+  for (const s of SLOTS){
+    const h = el("div","hcell"); h.append(el("span","ico",s.ico));
+    const w = el("div"); w.append(el("div","t",s.t), el("div","r",s.r)); h.append(w); b.append(h);
+  }
+  const todayKey = key(weekStart(new Date()))===key(week) ? new Date() : null;
+  for (let d=0; d<7; d++){
+    const date = addDays(week,d), dow = date.getDay();
+    const dc = el("div","day"+([5,6,0].includes(dow)?" we":"")+(todayKey&&key(date)===key(todayKey)?" now":""));
+    dc.append(el("span",null,DOW[dow]), el("span","n",String(date.getDate())));
+    b.append(dc);
+    for (const s of SLOTS){
+      const c = el("div","slot"); c.dataset.day=d; c.dataset.slot=s.id;
+      const list = cellRows(d,s.id);
+      if (!list.length) c.classList.add("empty");
+      list.forEach((r,i)=>{
+        const ch = chip(r.player, (i>=MAX_ONLINE?"gray":"")+(r.player===me?" mine":""));
+        ch.dataset.player = r.player; ch.dataset.id = r.id;
+        ch.title = i<MAX_ONLINE ? "Juega" : `Reserva (${i-MAX_ONLINE+1}.º en espera)`;
+        if (r.player===me){ const x=el("span","x","✕"); x.dataset.rm=r.id; x.title="Quitarme"; ch.append(x); }
+        c.append(ch);
+      });
+      if (list.length){
+        const n = el("span","cnt"+(list.length>=MAX_ONLINE?" full":""),
+          list.length>MAX_ONLINE ? `${MAX_ONLINE}/${MAX_ONLINE} +${list.length-MAX_ONLINE}` : `${list.length}/${MAX_ONLINE}`);
+        c.append(n);
+      }
+      b.append(c);
+    }
+  }
+  const pl = $("plist"); pl.replaceChildren();
+  for (const p of PLAYERS){
+    const n = rows.filter(r=>r.player===p).length;
+    const c = chip(p, "pchip"+(p===me?" sel":"")); c.dataset.player=p;
+    c.title = "Arrástrame a una franja";
+    if (n) c.append(el("span","k",String(n)));
+    pl.append(c);
+  }
+}
+
+async function refresh(){
+  try { rows = await api.load(key(week)); render(); }
+  catch(e){ console.error(e); toast("No se pudo cargar. Revisa la conexión."); }
+}
+
+async function toggle(d, slot, player, fromDrag){
+  const existing = rows.find(r=>r.day===d&&r.slot===slot&&r.player===player);
+  try{
+    if (existing){
+      if (fromDrag) return toast(`${player} ya está en esa franja`);
+      await api.remove(existing.id);
+    } else {
+      const res = await api.add(key(week), d, slot, player);
+      if (res==="dup") toast(`${player} ya está en esa franja`);
+    }
+  } catch(e){ console.error(e); toast("No se pudo guardar. Inténtalo otra vez."); }
+  refresh();
+}
+
+function selectMe(p){
+  me = (me===p) ? "" : p;
+  store.setItem("dispo_nexo_me", me);
+  render();
+  if (me) toast(`Eres ${me}. Toca o arrastra a las franjas.`);
+}
+
+/* ---------- interacción ---------- */
+$("board").addEventListener("click", e=>{
+  if (suppressClick) return;
+  const rm = e.target.closest("[data-rm]");
+  if (rm){ e.stopPropagation(); api.remove(+rm.dataset.rm).then(refresh).catch(()=>toast("No se pudo quitar.")); return; }
+  // clic en el nombre de alguien de la tabla → pasa a ser el jugador seleccionado (y le sale la ✕)
+  const ch = e.target.closest(".slot .chip");
+  if (ch){
+    const p = ch.dataset.player;
+    if (p && p!==me){ me=p; store.setItem("dispo_nexo_me", me); render(); toast(`Seleccionado ${p}: pulsa la ✕ para quitarlo.`); }
+    return;
+  }
+  const c = e.target.closest(".slot"); if (!c) return;
+  if (!me) return toast("Primero toca tu nombre en «Jugadores».");
+  toggle(+c.dataset.day, c.dataset.slot, me, false);
+});
+
+let drag = null, overEl = null, suppressClick = false;
+function startDrag(e, from){
+  if (e.button>0) return;
+  e.preventDefault();
+  drag = {...from, x:e.clientX, y:e.clientY, moved:false, ghost:null};
+}
+// arrastrar desde el panel de jugadores
+$("plist").addEventListener("pointerdown", e=>{
+  const c = e.target.closest(".pchip"); if (!c) return;
+  startDrag(e, {player:c.dataset.player});
+});
+// arrastrar desde la tabla (para moverlo a otra franja o devolverlo al panel)
+$("board").addEventListener("pointerdown", e=>{
+  if (e.target.closest(".x")) return;
+  const c = e.target.closest(".slot .chip"); if (!c) return;
+  const slot = c.closest(".slot");
+  startDrag(e, {player:c.dataset.player, rowId:+c.dataset.id, fromDay:+slot.dataset.day, fromSlot:slot.dataset.slot});
+});
+window.addEventListener("pointermove", e=>{
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) > 6){
+    drag.moved = true;
+    drag.ghost = chip(drag.player,"ghost"); document.body.append(drag.ghost);
+    document.body.classList.add("dragging");
+  }
+  if (!drag.moved) return;
+  drag.ghost.style.left = e.clientX+"px"; drag.ghost.style.top = e.clientY+"px";
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  let t = under?.closest(".slot") || null;
+  if (!t && drag.rowId && under?.closest(".panel")) t = document.querySelector(".panel");
+  if (t!==overEl){ overEl?.classList.remove("over"); overEl=t; t?.classList.add("over"); }
+});
+async function endDrag(e, cancel){
+  if (!drag) return;
+  const d = drag; drag = null;
+  overEl?.classList.remove("over"); const target = overEl; overEl = null;
+  document.body.classList.remove("dragging"); d.ghost?.remove();
+  if (cancel) return;
+  if (!d.moved){ if (!d.rowId) selectMe(d.player); return; }   // un clic en la tabla lo gestiona el evento click
+  suppressClick = true; setTimeout(()=>suppressClick=false, 0);
+  if (!target) return;
+  if (d.rowId){
+    if (target.classList.contains("panel")){                    // devuelto al panel → se quita de la franja
+      try { await api.remove(d.rowId); toast(`${d.player} quitado de la franja`); }
+      catch { toast("No se pudo quitar."); }
+      return refresh();
+    }
+    const day = +target.dataset.day, slot = target.dataset.slot;
+    if (day===d.fromDay && slot===d.fromSlot) return;
+    if (rows.some(r=>r.day===day&&r.slot===slot&&r.player===d.player)) return toast(`${d.player} ya está en esa franja`);
+    try {                                                       // mover a otra franja (entra al final de la cola)
+      const res = await api.add(key(week), day, slot, d.player);
+      if (res!=="dup") await api.remove(d.rowId);
+    } catch { toast("No se pudo mover."); }
+    return refresh();
+  }
+  if (me!==d.player){ me=d.player; store.setItem("dispo_nexo_me", me); }
+  toggle(+target.dataset.day, target.dataset.slot, d.player, true);
+}
+window.addEventListener("pointerup", e=>endDrag(e,false));
+window.addEventListener("pointercancel", e=>endDrag(e,true));
+
+$("prev").onclick = ()=>{ week=addDays(week,-7); refresh(); };
+$("next").onclick = ()=>{ week=addDays(week,7); refresh(); };
+$("today").onclick = ()=>{ week=weekStart(new Date()); refresh(); };
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && api) refresh(); });
+
+(async function init(){
+  render();
+  try{
+    api = (SUPABASE_URL && SUPABASE_ANON_KEY) ? await supabaseBackend() : localBackend();
+  } catch(e){
+    console.error(e); api = localBackend();
+    toast("No se pudo conectar con el servidor: modo demo.");
+  }
+  if (api.name==="demo") $("mode").innerHTML = "<b>Modo demo:</b> los cambios solo se guardan en este navegador.";
+  api.subscribe(()=>refresh());
+  setInterval(()=>{ if(!document.hidden) refresh(); }, 60000);
+  refresh();
+})();
+</script>
+</body>
+</html>
