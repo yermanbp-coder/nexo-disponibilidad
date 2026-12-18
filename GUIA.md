@@ -36,3 +36,8 @@ Si más adelante cambias algo en `index.html`, vuelve a arrastrar la carpeta en 
 ## Añadir o quitar jugadores
 - `index.html`: lista `PLAYERS`.
 - Supabase: la lista de nombres permitidos (está explicado al final de `supabase.sql`).
+
+## Contraseña del grupo
+La web pide una contraseña común, que se comprueba en Supabase (no en la página). Para ponerla o cambiarla:
+Supabase → SQL Editor → `select public.set_password('nueva-contraseña');` → Run.
+Cada navegador la recuerda. Al cambiarla, a todos se les vuelve a pedir.
