@@ -68,6 +68,7 @@ h1{margin:6px 0 0;font:600 clamp(44px,7vw,112px)/.92 var(--fh);letter-spacing:.0
 .slot:hover{background:rgba(255,255,255,.025)}
 .slot.empty::after{content:"—";color:#55555b;font-size:20px}
 .slot.over{background:rgba(211,17,43,.12);box-shadow:inset 0 0 0 1px var(--red)}
+.slot.match{background:rgba(211,17,43,.14);box-shadow:inset 0 0 0 2px var(--red),inset 0 0 26px rgba(211,17,43,.25)}
 .slot .cnt{position:absolute;top:7px;right:9px;font:600 12px var(--fh);letter-spacing:.14em;color:var(--muted)}
 .slot .cnt.full{color:var(--red-2)}
 
@@ -106,6 +107,9 @@ body.has-sel .slot .chip:not(.mine){opacity:.5}
 .legend span{display:flex;align-items:center;gap:10px;font:600 12px var(--fh);letter-spacing:.24em;color:var(--muted-2);text-transform:uppercase}
 .legend i{width:20px;height:12px;background:rgba(14,14,16,.78);border:1px solid var(--red);display:inline-block}
 .legend i.g{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.legend i.m{background:rgba(211,17,43,.18);border:2px solid var(--red)}
+.legend .lm{display:none}
+body.multi .legend .lm{display:flex}
 
 /* ---------- pie ---------- */
 footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
@@ -192,6 +196,7 @@ body.dragging, body.dragging *{cursor:grabbing !important}
         <div class="legend">
           <span><i></i>Juegan los primeros 4</span>
           <span><i class="g"></i>Reserva</span>
+          <span class="lm"><i class="m"></i>Coincidís todos</span>
         </div>
       </div>
     </div>
@@ -361,8 +366,9 @@ const QS = new URLSearchParams(location.search);
 
 /* ---------- estado ---------- */
 let api, rows = [], week = weekStart(new Date());
-let me = store.getItem("dispo_nexo_me") || "";
-if (!PLAYERS.includes(me)) me = "";
+// jugadores resaltados (se pueden marcar varios para ver dónde coincidís)
+let sel = new Set((store.getItem("dispo_nexo_sel") || store.getItem("dispo_nexo_me") || "").split(",").filter(p=>PLAYERS.includes(p)));
+const saveSel = () => store.setItem("dispo_nexo_sel", [...sel].join(","));
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
@@ -382,7 +388,8 @@ function cellRows(d,s){
 
 /* ---------- pintar ---------- */
 function render(){
-  document.body.classList.toggle("has-sel", !!me);
+  document.body.classList.toggle("has-sel", sel.size>0);
+  document.body.classList.toggle("multi", sel.size>1);
   $("range").textContent = rangeLabel(week);
   $("foot").textContent = `Nexo · DayZ · ${MONTHS[addDays(week,6).getMonth()]} ${addDays(week,6).getFullYear()}`;
   const b = $("board"); b.replaceChildren();
@@ -401,8 +408,9 @@ function render(){
       const c = el("div","slot"); c.dataset.day=d; c.dataset.slot=s.id;
       const list = cellRows(d,s.id);
       if (!list.length) c.classList.add("empty");
+      if (sel.size>1 && [...sel].every(p=>list.some(r=>r.player===p))) c.classList.add("match");
       list.forEach((r,i)=>{
-        const ch = chip(r.player, (i>=MAX_ONLINE?"gray":"")+(r.player===me?" mine":""));
+        const ch = chip(r.player, (i>=MAX_ONLINE?"gray":"")+(sel.has(r.player)?" mine":""));
         ch.dataset.player = r.player; ch.dataset.id = r.id;
         ch.title = i<MAX_ONLINE ? "Juega" : `Reserva (${i-MAX_ONLINE+1}.º en espera)`;
         c.append(ch);
@@ -418,7 +426,7 @@ function render(){
   const pl = $("plist"); pl.replaceChildren();
   for (const p of PLAYERS){
     const n = rows.filter(r=>r.player===p).length;
-    const c = chip(p, "pchip"+(p===me?" sel":"")); c.dataset.player=p;
+    const c = chip(p, "pchip"+(sel.has(p)?" sel":"")); c.dataset.player=p;
     c.title = "Arrástrame a una franja";
     if (n) c.append(el("span","k",String(n)));
     pl.append(c);
@@ -445,8 +453,8 @@ async function toggle(d, slot, player, fromDrag){
 }
 
 function selectMe(p){
-  me = (me===p) ? "" : p;
-  store.setItem("dispo_nexo_me", me);
+  sel.has(p) ? sel.delete(p) : sel.add(p);
+  saveSel();
   render();
 }
 
@@ -508,7 +516,7 @@ async function endDrag(e, cancel){
     } catch { toast("No se pudo mover."); }
     return refresh();
   }
-  if (me!==d.player){ me=d.player; store.setItem("dispo_nexo_me", me); }
+  if (!sel.size){ sel.add(d.player); saveSel(); }
   toggle(+target.dataset.day, target.dataset.slot, d.player, true);
 }
 window.addEventListener("pointerup", e=>endDrag(e,false));
