@@ -157,6 +157,20 @@ body.dragging, body.dragging *{cursor:grabbing !important}
 }
 .mode b{color:#ffcf7a}
 
+.login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:rgba(4,9,16,.72);backdrop-filter:blur(6px);padding:16px}
+.login[hidden]{display:none}
+.loginbox{width:min(380px,100%)}
+.lbody{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;-webkit-user-select:text;user-select:text}
+.lbody label{color:var(--muted);font-size:14px}
+.lbody input{background:#0a1522;border:1.5px solid var(--line);border-radius:8px;color:var(--txt);
+  font:500 18px Barlow,sans-serif;padding:10px 12px;outline:none}
+.lbody input:focus{border-color:var(--gold)}
+.lbody button{margin-top:6px;background:var(--g-bg);border:1.5px solid var(--g-bd);color:var(--g-txt);
+  font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.06em;padding:10px;border-radius:8px;cursor:pointer}
+.lbody button:disabled{opacity:.6}
+.lerr{color:#ff8a8e;font-size:14px;min-height:18px}
+
 @media (max-width:980px){
   .wrap{grid-template-columns:1fr; padding:0 10px; gap:14px}
   .panel{position:sticky; top:0; z-index:20; order:-1; border-radius:0 0 14px 14px}
@@ -208,6 +222,17 @@ body.dragging, body.dragging *{cursor:grabbing !important}
 </main>
 <div class="mode" id="mode"></div>
 <div class="toast" id="toast"></div>
+<div class="login" id="login" hidden>
+  <form class="card loginbox" id="loginForm" autocomplete="on">
+    <div class="hcell"><span class="ico">🔒</span><div class="t">ACCESO DEL GRUPO</div></div>
+    <div class="lbody">
+      <label for="loginPw">Contraseña</label>
+      <input type="password" id="loginPw" autocomplete="current-password" required>
+      <div class="lerr" id="loginErr"></div>
+      <button id="loginBtn" type="submit">Entrar</button>
+    </div>
+  </form>
+</div>
 
 <script>
 /* ================= CONFIGURACIÓN =================
@@ -291,22 +316,60 @@ function localBackend(){
 async function supabaseBackend(){
   const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
   const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const pw = () => store.getItem("dispo_nexo_pw") || "";
+  const fail = error => { if (/bad_password/.test(error.message||"")) { lockOut(); throw new Error("bad_password"); } throw error; };
+  let ch = null;
+  const ping = () => ch && ch.send({type:"broadcast", event:"changed", payload:{}});   // avisa a los demás
   return {
     name:"online",
+    async checkPassword(p){
+      const { data, error } = await sb.rpc("check_password",{pw:p});
+      if (error) throw error; return data===true;
+    },
     async load(week){
-      const { data, error } = await sb.from("signups").select("*").eq("week",week)
-        .order("created_at",{ascending:true}).order("id",{ascending:true});
-      if (error) throw error; return data;
+      const { data, error } = await sb.rpc("list_signups",{pw:pw(), p_week:week});
+      if (error) fail(error); return data;
     },
     async add(week,day,slot,player){
-      const { error } = await sb.from("signups").insert({week,day,slot,player});
-      if (error){ if (error.code==="23505") return "dup"; throw error; }
+      const { data, error } = await sb.rpc("add_signup",{pw:pw(), p_week:week, p_day:day, p_slot:slot, p_player:player});
+      if (error) fail(error); ping(); return data==="dup" ? "dup" : undefined;
     },
-    async remove(id){ const { error } = await sb.from("signups").delete().eq("id",id); if (error) throw error; },
+    async remove(id){
+      const { error } = await sb.rpc("remove_signup",{pw:pw(), p_id:id});
+      if (error) fail(error); ping();
+    },
     subscribe(cb){
-      sb.channel("signups").on("postgres_changes",{event:"*",schema:"public",table:"signups"},cb).subscribe();
+      ch = sb.channel("nexo-dispo").on("broadcast",{event:"changed"},cb).subscribe();
     },
   };
+}
+
+/* ---------- contraseña de grupo ---------- */
+function lockOut(){ store.removeItem("dispo_nexo_pw"); showLogin(); }
+function showLogin(msg){
+  $("login").hidden = false; $("loginErr").textContent = msg || "";
+  setTimeout(()=>$("loginPw").focus(), 50);
+}
+let loginResolve = null;
+function setupLogin(){
+  $("loginForm").onsubmit = async e=>{
+    e.preventDefault();
+    const p = $("loginPw").value; if (!p) return;
+    $("loginBtn").disabled = true; $("loginErr").textContent = "";
+    try {
+      if (await api.checkPassword(p)){
+        store.setItem("dispo_nexo_pw", p); $("login").hidden = true; $("loginPw").value = "";
+        if (loginResolve){ loginResolve(); loginResolve = null; } else refresh();
+      } else $("loginErr").textContent = "Contraseña incorrecta.";
+    } catch { $("loginErr").textContent = "No se pudo comprobar. Revisa la conexión."; }
+    $("loginBtn").disabled = false;
+  };
+}
+async function needLogin(){
+  setupLogin();
+  if (store.getItem("dispo_nexo_pw")) return;
+  showLogin();
+  await new Promise(r=>loginResolve=r);
 }
 
 /* ---------- estado ---------- */
@@ -376,7 +439,7 @@ function render(){
 
 async function refresh(){
   try { rows = await api.load(key(week)); render(); }
-  catch(e){ console.error(e); toast("No se pudo cargar. Revisa la conexión."); }
+  catch(e){ if (e.message!=="bad_password"){ console.error(e); toast("No se pudo cargar. Revisa la conexión."); } }
 }
 
 async function toggle(d, slot, player, fromDrag){
@@ -389,7 +452,7 @@ async function toggle(d, slot, player, fromDrag){
       const res = await api.add(key(week), d, slot, player);
       if (res==="dup") toast(`${player} ya está en esa franja`);
     }
-  } catch(e){ console.error(e); toast("No se pudo guardar. Inténtalo otra vez."); }
+  } catch(e){ if (e.message!=="bad_password"){ console.error(e); toast("No se pudo guardar. Inténtalo otra vez."); } }
   refresh();
 }
 
@@ -493,6 +556,7 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && api) 
     toast("No se pudo conectar con el servidor: modo demo.");
   }
   if (api.name==="demo") $("mode").innerHTML = "<b>Modo demo:</b> los cambios solo se guardan en este navegador.";
+  else await needLogin();
   api.subscribe(()=>refresh());
   setInterval(()=>{ if(!document.hidden) refresh(); }, 60000);
   refresh();
