@@ -37,7 +37,7 @@ body{
 h1{margin:6px 0 0;font:600 clamp(44px,7vw,112px)/.92 var(--fh);letter-spacing:.01em;text-transform:uppercase;
   text-shadow:0 4px 30px rgba(0,0,0,.5)}
 .sub{margin-top:12px;display:flex;align-items:center;justify-content:flex-end;gap:10px;
-  font:500 15px var(--fh);letter-spacing:.24em;text-transform:uppercase;color:var(--muted-2)}
+  font:600 15px var(--fh);letter-spacing:.3em;text-transform:uppercase;color:var(--txt)}
 .navbtn{background:rgba(255,255,255,.04);border:1px solid var(--line-2);color:var(--txt);
   height:30px;min-width:30px;font:600 16px var(--fh);cursor:pointer;line-height:1;padding:0 8px}
 .navbtn:hover{border-color:var(--red);color:#fff;background:rgba(211,17,43,.2)}
@@ -99,7 +99,10 @@ body.has-sel .slot .chip:not(.mine){opacity:.5}
 .pchip.sel .k{color:#ffd0d5}
 .panel.over{box-shadow:0 0 0 2px var(--red),0 24px 70px rgba(0,0,0,.45)}
 .help{border-top:1px solid var(--line);padding:14px 18px 16px;font-size:14px;color:var(--muted-2);line-height:1.5}
-.legend{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tips li{position:relative;padding-left:16px}
+.tips li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;background:#fff}
+.legend{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .legend span{display:flex;align-items:center;gap:10px;font:600 12px var(--fh);letter-spacing:.24em;color:var(--muted-2);text-transform:uppercase}
 .legend i{width:20px;height:12px;background:rgba(14,14,16,.78);border:1px solid var(--red);display:inline-block}
 .legend i.g{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
@@ -159,7 +162,7 @@ body.dragging, body.dragging *{cursor:grabbing !important}
 <header class="top">
   <img class="logo" src="nexo-logo.webp" alt="Nexo">
   <div class="titles">
-    <span class="tag">DAYZ · SERVIDOR DE BASES</span>
+    <span class="tag">NEXO CHERNARUS REWORKED</span>
     <h1>Disponibilidad</h1>
     <div class="sub">
       <button class="navbtn" id="prev" title="Semana anterior">‹</button>
@@ -181,8 +184,10 @@ body.dragging, body.dragging *{cursor:grabbing !important}
     <div class="card panel">
       <div class="plist" id="plist"></div>
       <div class="help">
-        Arrastra tu nombre a las franjas en las que puedes jugar.<br>
-        Para quitarte, arrastra tu nombre de la franja de vuelta a Jugadores.
+        <ul class="tips">
+          <li>Arrastra tu nombre a las franjas en las que puedes jugar.</li>
+          <li>Para quitarte, arrastra tu nombre de la franja de vuelta a Jugadores.</li>
+        </ul>
         <div class="legend">
           <span><i></i>Juegan los primeros 4</span>
           <span><i class="g"></i>Reserva</span>
