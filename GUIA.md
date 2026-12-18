@@ -31,7 +31,6 @@ Si más adelante cambias algo en `index.html`, vuelve a arrastrar la carpeta en 
 - Los **4 primeros en apuntarse** salen en **verde** y son los que juegan. Del 5.º en adelante salen en **gris** (reserva).
 - Si uno de los verdes se quita, el primero en gris pasa a verde.
 - Con las flechas `‹ ›` se cambia de semana. Las semanas van de viernes a jueves.
-- No hay contraseña: cualquiera con el enlace puede mover cualquier nombre. Si alguna vez da problemas, se puede añadir un PIN por jugador.
 
 ## Añadir o quitar jugadores
 - `index.html`: lista `PLAYERS`.
